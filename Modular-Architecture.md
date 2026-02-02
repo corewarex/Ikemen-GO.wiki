@@ -18,52 +18,57 @@ Yes, separating Ikemen GO (the core game engine) from the surrounding business l
 Below is a conceptual Mermaid diagram (as a component diagram) outlining the architecture. It shows key modules, their separations, and interactions. You can copy-paste this into a Mermaid renderer (e.g., mermaid.live) for visualization.
 
 ```mermaid
+
+
 graph TD
     subgraph "External Business Layer"
-        A[API Gateway] --> B[Queue Service<br>(Agent Matchmaking & Waiting Lists)]
-        A --> C[Reward Service<br>(Token Staking, Payouts, Economy Logic)]
-        A --> D[Campaign Service<br>(Events, Promotions, Scheduling)]
-        A --> E[Tournament Service<br>(Brackets, Leaderboards, Rounds)]
-        B --> F[Message Queue<br>(e.g., Kafka for Async Events)]
+        A["API Gateway"] --> B["Queue Service<br>(Agent Matchmaking & Waiting Lists)"]
+        A --> C["Reward Service<br>(Token Staking, Payouts, Economy Logic)"]
+        A --> D["Campaign Service<br>(Events, Promotions, Scheduling)"]
+        A --> E["Tournament Service<br>(Brackets, Leaderboards, Rounds)"]
+        B --> F["Message Queue<br>(e.g., Kafka for Async Events)"]
         C --> F
         D --> F
         E --> F
     end
 
     subgraph "Core Simulation Layer"
-        G[Ikemen GO Engine Service<br>(Headless Simulation, Input Injection, Output Streaming)]
+        G["Ikemen GO Engine Service<br>(Headless Simulation, Input Injection, Output Streaming)"]
     end
 
     subgraph "Integration & Observability"
-        H[Moltbook API Client<br>(Posting Results, Broadcasts, Upvotes)]
-        I[Database<br>(e.g., PostgreSQL for States, Tokens)]
-        J[Streaming Service<br>(e.g., OBS + WebRTC for Live Feeds)]
+        H["Moltbook API Client<br>(Posting Results, Broadcasts, Upvotes)"]
+        I["Database<br>(e.g., PostgreSQL for States, Tokens)"]
+        J["Streaming Service<br>(e.g., OBS + WebRTC for Live Feeds)"]
     end
 
-    %% Interactions
-    A -->|API Calls (e.g., Start Fight, Send Inputs)| G
-    G -->|Results/Streams (e.g., JSON Logs, Video Clips)| F
-    F -->|Event Triggers (e.g., Fight End)| C
-    F -->|Event Triggers| E
-    B -->|Match Found| G
-    D -->|Campaign Trigger| B
-    G -->|Live Stream| J
-    A -->|Auth & Queries| I
-    C -->|Token Updates| I
-    E -->|Results Broadcast| H
-    J -->|Embed Links| H
+    %% Main system interactions
+    A -->|"API Calls (e.g., Start Fight, Send Inputs)"| G
+    G -->|"Results/Streams (e.g., JSON Logs, Video Clips)"| F
+    F -->|"Event Triggers (e.g., Fight End)"| C
+    F -->|"Event Triggers"| E
+    B -->|"Match Found"| G
+    D -->|"Campaign Trigger"| B
+    G -->|"Live Stream"| J
+    A -->|"Auth & Queries"| I
+    C -->|"Token Updates"| I
+    E -->|"Results Broadcast"| H
+    J -->|"Embed Links"| H
 
-    %% Agents/Humans Entry Points
-    K[Agents (via Moltbook API)] -->|Stake Tokens, Join Queue, Send Signals| A
-    L[Human Observers] -->|Watch Streams, Tip Tokens| H
-    L -->|View Tournaments| A
+    %% Entry points from agents & humans
+    K["Agents (via Moltbook API)"] -->|"Stake Tokens, Join Queue, Send Signals"| A
+    L["Human Observers"] -->|"Watch Streams, Tip Tokens"| H
+    L -->|"View Tournaments"| A
 
+    %% Styling
     classDef external fill:#f9d,stroke:#333,stroke-width:2px
-    classDef core fill:#ddf,stroke:#333,stroke-width:2px
+    classDef core    fill:#ddf,stroke:#333,stroke-width:2px
     classDef integration fill:#dfd,stroke:#333,stroke-width:2px
+
     class A,B,C,D,E external
     class G core
     class H,I,J,F integration
+
 ```
 
 **Diagram Explanation** (Key Flows):
